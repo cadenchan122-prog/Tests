@@ -1,25 +1,30 @@
-import { CalculateMetadataFunction, Composition } from "remotion";
+name: Render Video
+on:
+  workflow_dispatch:
 
-type Props = {};
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: my-video
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-const calculateMetadata: CalculateMetadataFunction<Props> = () => {
-  return {};
-};
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-export const MyComposition = () => {
-  return (
-    <Composition
-      id="MyComp"
-      component={MyComponent}
-      durationInFrames={60}
-      fps={30}
-      width={1280}
-      height={720}
-      calculateMetadata={calculateMetadata}
-    />
-  );
-};
+      - name: Install dependencies
+        run: npm ci
 
-export const MyComponent: React.FC<Props> = () => {
-  return null;
-};
+      - name: Render MP4
+        run: npx remotion render MyComp out/video.mp4
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-video
+          path: my-video/out/video.mp4
